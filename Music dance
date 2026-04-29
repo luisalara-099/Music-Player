@@ -1,0 +1,57 @@
+import flet as ft
+import flet_audio as fta
+ 
+def main(page: ft.Page):
+ 
+    songs = [
+        {"title": "Ready For You", "artist": "Black Coffee", "album": "Subconsciously", "src": "audio/Ready.mp3", "cover": "image/ElCoffee.png"},
+        {"title": "Never Gonna Forget", "artist": "Black Coffee", "album": "Subconsciously", "src": "audio/Never.mp3", "cover": "image/ElCoffee.png"},
+        {"title": "10 Missed Calls", "artist": "Black Coffee", "album": "Subconsciously", "src": "audio/10.mp3", "cover": "image/ElCoffee.png"},
+        {"title": "Wish You Were Here", "artist": "Black Coffee", "album": "Subconsciously", "src": "audio/Wish.mp3", "cover": "image/ElCoffee.png"},
+        {"title": "I'm Fallin", "artist": "Black Coffee", "album": "Subconsciously", "src": "audio/Fallin.mp3", "cover": "image/ElCoffee.png"},
+    ]
+ 
+    i = 0
+    audio = fta.Audio(src=songs[i]["src"])
+ 
+    text = ft.Text()
+    cover = ft.Image(src="image/ElCoffee.png", width=200, height=200)  
+ 
+    def update_song():
+        song = songs[i]
+        audio.src = song["src"]
+        text.value = f"{song['title']} - {song['artist']} - {song['album']}"
+        cover.src = song["cover"]
+        page.update()
+ 
+    async def play(e):
+        await audio.play()
+ 
+    async def pause(e):
+        await audio.pause()
+ 
+    async def next(e):
+        nonlocal i
+        i = (i + 1) % len(songs)
+        update_song()
+        await audio.play()
+ 
+    async def earlier(e):
+        nonlocal i
+        i = (i - 1) % len(songs)
+        update_song()
+        await audio.play()
+ 
+    page.add(
+        text,
+        ft.Button("Play", on_click=play),
+        ft.Button("Pause", on_click=pause),
+        ft.Button("Next", on_click=next),
+        ft.Button("Earlier", on_click=earlier),
+        cover
+    )
+ 
+    update_song()
+ 
+ft.run(main=main, assets_dir="assets")
+ 
